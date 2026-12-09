@@ -1,7 +1,9 @@
 {
   "name": "mylisterhub",
+  "displayName": "MyListerHub",
   "version": "1.1.2",
   "description": "Manage your eBay store through MyListerHub: listings, orders, buyer messages, new listings, order forms and description templates.",
+  "icon": ".claude-plugin/icon.png",
   "author": {
     "name": "MyListerHub",
     "url": "https://www.mylisterhub.com"
