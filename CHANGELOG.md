@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.3](https://github.com/FmTod/mylisterhub-ai-plugin/compare/v1.1.2...v1.1.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* list the Claude plugin as MyListerHub with its icon ([#18](https://github.com/FmTod/mylisterhub-ai-plugin/issues/18)) ([7ffdbf1](https://github.com/FmTod/mylisterhub-ai-plugin/commit/7ffdbf113add800f0ee86571db4e2610abce6e4f))
+* show MyListerHub as the Claude plugin's name and point it at its icon ([f5efcd7](https://github.com/FmTod/mylisterhub-ai-plugin/commit/f5efcd7d0d126aec92cecb4ec9b683fb553be030))
+
 ## [1.1.2](https://github.com/FmTod/mylisterhub-ai-plugin/compare/v1.1.1...v1.1.2) (2026-11-16)
 
 
