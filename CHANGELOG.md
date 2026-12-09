@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/FmTod/mylisterhub-ai-plugin/compare/v1.1.3...v1.2.0) (2026-12-09)
+
+
+### Features
+
+* add the ebay-listing-template-designer skill ([9e1a07b](https://github.com/FmTod/mylisterhub-ai-plugin/commit/9e1a07bb2349f3ba067af8fe52c269bdf63aa2bb))
+* design eBay listing description templates that fill themselves in ([#20](https://github.com/FmTod/mylisterhub-ai-plugin/issues/20)) ([fd30449](https://github.com/FmTod/mylisterhub-ai-plugin/commit/fd3044965f8d88cec3aac5baa34cc67cb7507acc))
+
 ## [1.1.3](https://github.com/FmTod/mylisterhub-ai-plugin/compare/v1.1.2...v1.1.3) (2026-12-09)
 
 
