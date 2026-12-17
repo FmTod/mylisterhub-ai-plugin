@@ -22,7 +22,8 @@
 {% set fit = lw is empty ? '' : (lw < 50 ? 'Small' : (lw <= 54 ? 'Medium' : 'Large')) %}
 {% set mark = lw is empty ? 50 : max(4, min(96, ((lw - 44) / 18 * 100)|round)) %}
 {% set blob = (ca['Lens Technology'] ?? '') ~ ' ' ~ (ca['Features'] ?? '') ~ ' ' ~ item.title %}
-{% set pol = blob matches '/polari[sz]/i' and not (blob matches '/\\b(non|not|un)[- ]?polari[sz]/i') %}
+{% set polattr = (ca['Lens Technology'] ?? '') ~ ' ' ~ (ca['Features'] ?? '') %}
+{% set pol = polattr matches '/polari[sz]/i' ? not (polattr matches '/\\b(non|not|un)[- ]?polari[sz]/i') : (item.title matches '/polari[sz]/i' and not (item.title matches '/\\b(non|not|un)[- ]?polari[sz]/i')) %}
 {% set uv = (ca['Protection'] ?? '') is filled ? ca['Protection'] : ((ca['UV Protection'] ?? '') is filled ? ca['UV Protection'] : ((blob matches '/uv ?400/i') ? '100% UV400' : '')) %}
 {% set uvlabel = uv matches '/protection/i' ? uv : uv ~ ' protection' %}
 {% set dept = ca['Department'] ?? '' %}
