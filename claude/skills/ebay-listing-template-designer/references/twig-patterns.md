@@ -1,55 +1,41 @@
-# MyListerHub template patterns
+# Template patterns
 
-A MyListerHub template has two fields: `content` (HTML, custom tags and Twig) and `styles` (plain CSS, no `<style>` wrapper). Read `get_template_guide` (overview, tags, twig, variables) before building, and check output with `preview_template`.
+Design patterns that work in a MyListerHub description template. For syntax, the allowed tags, filters and functions, the custom tags and the eBay gotchas, read `get_template_guide` (topics `overview`, `tags`, `twig`). Check each variable path against `get_template_guide` topic `variables` with a real `listing_id`: an undefined path renders empty, so a typo fails silently.
 
-## Hard rules
+## Setup block
 
-- **No JavaScript.** eBay strips `<script>`, `on*` handlers and `javascript:` URLs. Interactivity is pure CSS (radios plus `:checked ~`, or `<details>`).
-- **Allowed filters only:** escape, format_currency, format_date, format_datetime, format_number, format_time, json_encode, round, upper, lower, title, replace, length, split, join, keys, trim, regex_replace, format_shipping_service, image_to_base64. Functions: max, min, date, include, shipping_service_name, shipping_service_days, public_template_url. `slice`, `capitalize`, `first` and others are NOT allowed.
-- Operators, ternaries (`a ? b : c`, `a ? b`), `??`, `matches`, `in`, `~` and tests (`is filled`, `is empty`, `is defined`) all work.
-- Undefined variables render empty; a typo fails silently, so preview.
-- Variables are HTML-escaped and `raw` is blocked.
-- Put a Google Fonts `<link>` at the very top of `content`. CSS goes in `styles`.
-- Avoid `ad` or `promo` in class names (ad blockers hide them).
-- In Twig regex strings, escape backslashes: `'/\\D+/'`.
-
-## Key variables
-
-- `item.title`, `item.condition`, `item.fixed_price` (format with `format_currency(item.currency)`)
-- `images.urls` (list), `images.count`
-- `custom_attributes['Name']`: item specifics, by exact eBay name
-- `return_policy.details.returns_accepted` (bool), `.return_period` (for example "30 Days"), `.return_shipping_cost_payer` ("SELLER" or "BUYER")
-- `shipping_policy.details.handling` (days), `shipping_policy.details.domestic_shipping.shipping_services` (each has `freeShipping`, `shippingServiceCode`)
-- `<compatibility-list group="model" layout="list" limit="12"></compatibility-list>`: the listing's fitment, renders nothing if none
-- `<custom-attributes columns="2"></custom-attributes>`: every filled item specific
-
-## Setup block (top of content)
+Put it right under the Google Fonts `<link>`, at the top of `content`. Seller facts come first, marked so nobody ships a placeholder.
 
 ```twig
+{# Seller facts: confirm each one with the seller. logo is the src from upload_template_asset. #}
+{% set store = 'Your Store' %}
+{% set logo = '' %}
 {% set ca = custom_attributes %}
-{% set rp = return_policy.details %}
+{% set rp = return_policy.details ?? {} %}
 {% set svcs = shipping_policy.details.domestic_shipping.shipping_services ?? [] %}
 {% set freeship = svcs|length > 0 and svcs[0].freeShipping %}
 {% set hd = shipping_policy.details.handling ?? 0 %}
 {% set retok = rp.returns_accepted ?? false %}
-{% set days = rp.return_period|regex_replace('/\\D+/', '') %}
+{% set days = (rp.return_period ?? '')|regex_replace('/\\D+/', '') %}
 {% set sellerpays = (rp.return_shipping_cost_payer ?? '')|upper == 'SELLER' %}
 {% set w = ca['Manufacturer Warranty'] ?? '' %}
 {% set showw = w is filled and not (w matches '/unspecified|^no/i') %}
 {% set wl = w|regex_replace('/\\s*years?\\b/i', '-year')|lower %}
 ```
 
+`return_period` can be a number (`30`) or text (`"30 Days"`); the regex handles both. In Twig regex strings, escape backslashes: `'/\\D+/'`.
+
 ## Conditional promise cards
 
 ```twig
-{% if showw %}<div class="card"><b>{{ wl }} warranty</b></div>{% endif %}
-{% if retok %}<div class="card"><b>{{ days }}-day returns</b>
-  {% if sellerpays %}We pay return shipping{% else %}Easy returns{% endif %}</div>{% endif %}
-<div class="card"><b>{% if freeship %}Free shipping{% else %}Fast shipping{% endif %}</b>
-  {% if hd > 0 %}Ships in {{ hd }} business day{{ hd > 1 ? 's' }}{% endif %}</div>
+{% if showw %}<div class="x-card"><b>{{ wl }} warranty</b></div>{% endif %}
+{% if retok %}<div class="x-card"><b>{{ days }}-day returns</b>
+  <span>{% if sellerpays %}We pay return shipping{% else %}Easy returns{% endif %}</span></div>{% endif %}
+<div class="x-card"><b>{% if freeship %}Free shipping{% else %}Fast shipping{% endif %}</b>
+  {% if hd > 0 %}<span>Ships in {{ hd }} business day{{ hd > 1 ? 's' }}</span>{% endif %}</div>
 ```
 
-Note: `handling` is one number, so the template can say "Ships in 3 business days" but not a range like "1 to 3".
+`handling` is one number, so the template can say "Ships in 3 business days" but not a range like "1 to 3".
 
 ## Branching on item specifics or the title
 
@@ -63,7 +49,21 @@ Note: `handling` is one number, so the template can say "Ships in 3 business day
   : (t matches '/bcm|tipm|body control/' ? 'body' : 'ecm')) %}
 ```
 
-Item specific names must match exactly. Sellers who name a specific differently will see that block hide, so tell them which names the template expects.
+Item specific names must match exactly. A seller who names a specific differently sees that block hide, so tell them which names the template expects.
+
+## Lists of copy
+
+Keep repeated copy in a hash or list and loop, instead of repeating markup per branch:
+
+```twig
+{% set symptoms = {
+  idm: ['Hard to start in the cold', 'Rough idle or misfires'],
+  ecm: ['No start, or cranks but will not run', 'Stalling or rough idle']
+} %}
+<ul class="x-ticks">{% for s in symptoms[kind] %}<li>{{ s }}</li>{% endfor %}</ul>
+```
+
+Style the bullets in `styles` (`.x-ticks li:before{content:"\2713"}`) rather than repeating an icon per item.
 
 ## Numbers from specifics
 
@@ -71,23 +71,28 @@ Item specific names must match exactly. Sellers who name a specific differently 
 {% set lw = (ca['Lens Width'] ?? '')|regex_replace('/[^0-9.]/', '') %}
 {% set fit = lw is empty ? '' : (lw < 50 ? 'Small' : (lw <= 54 ? 'Medium' : 'Large')) %}
 {% set mark = lw is empty ? 50 : max(4, min(96, ((lw - 44) / 18 * 100)|round)) %}
+<div class="x-marker" style="left: {{ mark }}%"></div>
 ```
+
+A computed value is the one case for an inline `style`; Twig goes inside the attribute's quotes.
 
 ## Spec cards for filled specifics only
 
 ```twig
-{% for k in ['Frame Color','Lens Color','Frame Material','Style'] %}
-  {% if (ca[k] ?? '') is filled %}<div class="spec"><small>{{ k }}</small>{{ ca[k] }}</div>{% endif %}
+{% for k in ['Frame Color', 'Lens Color', 'Frame Material', 'Style'] %}
+  {% if (ca[k] ?? '') is filled %}<div class="x-spec"><small>{{ k }}</small>{{ ca[k] }}</div>{% endif %}
 {% endfor %}
 ```
 
+To show every filled specific without picking names, use the `<custom-attributes>` tag. For fitment, use `<compatibility-list>`, and hide its heading when there is none: `{% if compatibility|length > 0 %}…{% endif %}`.
+
 ## CSS-only carousel with side arrows
 
-Content:
+The built-in `<image-gallery>` has no counter, and its arrows are Font Awesome icons the layout does not load. This hand-built one has arrows, a counter and thumbnails. Content:
 
 ```twig
 <div class="g">
-{% for u in images.urls %}<input type="radio" name="gr" id="g{{ loop.index }}"{% if loop.first %} checked{% endif %}>{% endfor %}
+{% for u in images.urls %}{% if loop.first %}<input type="radio" name="gr" id="g{{ loop.index }}" checked>{% else %}<input type="radio" name="gr" id="g{{ loop.index }}">{% endif %}{% endfor %}
 <div class="g-v">{% for u in images.urls %}<div class="g-s g-s{{ loop.index }}">
   <img src="{{ u }}" alt="{{ item.title }} photo {{ loop.index }}">
   {% if images.count > 1 %}
@@ -99,7 +104,9 @@ Content:
 </div>
 ```
 
-Styles (generate the `:checked` selectors for 1 to 24):
+The `checked` radio is a whole tag inside `{% if %}`: Twig between a tag's attributes (`<input{% if loop.first %} checked{% endif %}>`) is refused on save.
+
+Styles (write the `:checked` selectors out for 1 to 24):
 
 ```css
 .g{position:relative}.g>input{position:absolute;opacity:0;pointer-events:none}
@@ -112,16 +119,23 @@ Styles (generate the `:checked` selectors for 1 to 24):
 #g1:checked~.g-t .g-t1,#g2:checked~.g-t .g-t2 /* … to 24 */{border-color:#111}
 ```
 
-Use `padding-top` boxes, not `aspect-ratio` (older WebKit on eBay ignores it). Use a unique class prefix per template so two templates never clash.
+Use `padding-top` boxes for the photo frame, as the guide's gotchas explain. Give each template its own class prefix (`g`, `v1g`, `eg`) so a snippet's styles never clash with it.
 
 ## FAQ accordion
 
-```html
-<details><summary>Do I need to send my VIN?</summary><div>…</div></details>
+Use `<details>` when answers depend on the listing, since each item can sit inside its own `{% if %}`:
+
+```twig
+{% if retok %}<details><summary>What if it does not fit?</summary><div>Return it within {{ days }} days.</div></details>{% endif %}
 ```
 
-With `details summary{list-style:none}` and a `+` / `−` marker via `summary:after` in styles.
+```css
+details summary{list-style:none}details summary::-webkit-details-marker{display:none}
+details summary:after{content:"+";float:right}details[open] summary:after{content:"\2212"}
+```
+
+The built-in `<faq>` tag takes its items as JSON in one attribute, so an item cannot hide per listing, and its icons are Font Awesome, which the layout does not load.
 
 ## Testing tip
 
-`preview_template` renders unsaved content against a listing. Test a compact version holding just the setup block and the risky logic (ternaries, regex, loops) and print the computed values, for example `kind={{ kind }} days={{ days }}`.
+`preview_template` renders unsaved content against a listing. To debug risky logic (ternaries, regex, loops), preview just the setup block plus a line that prints the computed values, for example `kind={{ kind }} days={{ days }} hd={{ hd }}`.

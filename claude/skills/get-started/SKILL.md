@@ -17,7 +17,7 @@ Call `list_listings` with no filters.
 
 ## 2. Give a store snapshot
 
-Make these calls, then summarize in one short message. Report only what the tools return; never estimate. A tool returns one page at a time, so if there is a next page, say "more than N" instead of a total.
+Make these calls, then summarize in one short message. Report only what the tools return; never estimate. `list_orders` gives a `total`; the other lists come a page at a time, so when there is a `next_page`, say "more than N" instead of a total.
 
 | Call | Report |
 | --- | --- |
@@ -30,10 +30,12 @@ Make these calls, then summarize in one short message. Report only what the tool
 Offer two or three next steps that fit the snapshot, phrased as things the seller can say, for example:
 
 - "Restock the oil filters with 12."
-- "Show me the buyers waiting on a reply."
+- "Draft replies to the buyers waiting on me."
 - "List a new item."
 - "How did sales go last week?"
 
+If the snapshot leaves room, mention one of these too: designing a listing description template, building a custom order form, changing many listings at once, or copying listings to another eBay site or account.
+
 ## 4. Set expectations
 
-Tell the seller once, briefly: changes to prices, quantities, listings and buyer replies go live on eBay right away, so you will always show the exact change and wait for their OK before making it.
+Tell the seller once, briefly: changes to prices, quantities, listings, business policies and buyer replies go live on eBay right away, so you will always show the exact change and wait for their OK before making it. Buyer replies can also be saved as drafts for them to review in MyListerHub.

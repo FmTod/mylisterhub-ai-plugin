@@ -14,4 +14,4 @@ Buyers scan for one answer: "Is this the right one for me?" The template answers
 - **It fills itself in.** It pulls from your item specifics and policies, and anything blank simply hides.
 - **Clean and phone-friendly.** Built for the small screen, where most buyers shop.
 
-**Before publishing, fill in:** the item specifics the template reads (list them for the category) and your store name at the top of the template.
+**Before publishing, check:** the item specifics the template reads (list them for the category) are filled in, and your store name, logo and testing steps at the top of the template are right.
