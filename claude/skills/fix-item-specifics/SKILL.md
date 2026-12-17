@@ -19,13 +19,13 @@ Take the first row that matches:
 
 | Situation | Fix |
 | --- | --- |
+| Seller wants it off eBay | `set_excluded_item_specifics` `excluded: true` with the name `get_product` lists. |
 | `set_with.custom_attribute` | `update_product` `custom_attributes` with exactly that name. |
 | `set_with.product_field` | `update_product` that field, such as `brand`. If `update_product` has no such argument, ask the seller to set it on the product in MyListerHub. |
 | `set_with` has only `default` | The value is fixed for the whole category. Tell the seller to change it in the category's mapping in MyListerHub. |
 | `set_with` null, `category_mapping` false | The seller has hidden it. Unhide it with `set_excluded_item_specifics` `excluded: false`, then set the value. |
 | `set_with` null, `category_mapping_needed` false | The mapping only filters. Offer to remove it (step 3). |
 | `set_with` null, `category_mapping_needed` true | `add_ebay_category_item_specific`, then set the value with `update_product`. |
-| Seller wants it off eBay | `set_excluded_item_specifics` `excluded: true` with the name `get_product` lists. |
 
 - When `only_listed_values` is true, the value must be one of `values`. That list is cut at 50, so if the seller's value isn't there, try it: `update_product` rejects a value eBay won't take.
 - A required specific can't be hidden: eBay refuses the item without it. Say so and ask for a value instead.

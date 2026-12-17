@@ -9,7 +9,7 @@ Welcome the seller, check the connection works, and show what their store looks 
 
 ## 1. Check the connection
 
-Call `list_listings` with no filters.
+Call `list_listings` with no filters. If the seller's role doesn't include it, call any list tool they do have, such as `list_orders`, instead.
 
 - If it works, carry on.
 - If MyListerHub says the account isn't ready, the subscription is inactive, or the user can't be found, explain that in plain words: finish setting up the MyListerHub account, update billing, or ask the account owner to check the invite. Then reconnect. Setup help: https://www.mylisterhub.com/connect-ai-assistants
@@ -17,13 +17,13 @@ Call `list_listings` with no filters.
 
 ## 2. Give a store snapshot
 
-Make these calls, then summarize in one short message. Report only what the tools return; never estimate. `list_orders` gives a `total`; the other lists come a page at a time, so when there is a `next_page`, say "more than N" instead of a total.
+Make the calls the seller's role allows, then summarize in one short message. Skip a row whose tool is missing and say their role doesn't include it. Report only what the tools return; never estimate. `list_orders` gives a `total`; the other lists come a page at a time, so when there is a `next_page`, say "more than N" instead of a total.
 
 | Call | Report |
 | --- | --- |
 | `list_listings` with `status: "out_of_stock"` | Listings that are sold out, by title and SKU |
 | `list_message_threads` with `needs_reply: true` | Buyers waiting on a reply |
-| `list_orders` | Open orders, grouped by stage. Call out `past_ship_by_date` and `ready_to_ship` first |
+| `list_orders` | Open orders, grouped by stage. Call out `past_ship_by_date` and `ready_to_ship` first. It returns at most 50: when `total` is higher, say how many aren't shown, and use `stage` to check the urgent ones |
 
 ## 3. Suggest what to do next
 

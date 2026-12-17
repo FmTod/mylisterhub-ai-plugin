@@ -1,9 +1,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
-{# Seller facts: confirm each one with the seller. logo is the src from upload_template_asset, blank shows the store name. #}
+{# Seller facts: confirm each one with the seller. logo is the src from upload_template_asset, blank shows the store name. weprogram is true only if the seller programs modules to the buyer's VIN. #}
 {% set store = 'Your Store' %}
 {% set logo = '' %}
 {% set trust = ['Tested in-house', 'Real people answer messages'] %}
 {% set tests = ['Remanufactured in-house', 'Load, vibration and pressure tested on the bench', 'Run on a live vehicle'] %}
+{% set weprogram = false %}
 {% set ca = custom_attributes %}
 {% set rp = return_policy.details ?? {} %}
 {% set svcs = shipping_policy.details.domestic_shipping.shipping_services ?? [] %}
@@ -12,15 +13,19 @@
 {% set w = ca['Manufacturer Warranty'] ?? '' %}
 {% set showw = w is filled and not (w matches '/unspecified|^no/i') %}
 {% set wl = w|regex_replace('/\\s*years?\\b/i', '-year')|lower %}
-{% set pr = (ca['Programming Required'] ?? '')|lower %}
-{% set plug = pr == 'no' %}
-{% set vin = (ca['VIN Required'] ?? '')|lower == 'yes' or pr == 'yes' %}
+{% set pr = (ca['Programming Required'] ?? '')|trim|lower %}
+{% set vr = (ca['VIN Required'] ?? '')|trim|lower %}
+{% set prog = (pr matches '/^(yes|required)\\b/' or vr matches '/^(yes|required)\\b/') ? 'yes' : (pr matches '/^(no|none|not required)\\b/' ? 'no' : '') %}
+{% set plug = prog == 'no' %}
+{% set vin = prog == 'yes' and weprogram %}
 {% set retok = rp.returns_accepted ?? false %}
-{% set days = (rp.return_period ?? '')|regex_replace('/\\D+/', '') %}
+{% set rpd = (rp.return_period ?? '') ~ '' %}
+{% set days = rpd matches '/^\\s*[1-9]\\d*\\s*(days?)?\\s*$/i' ? rpd|regex_replace('/\\D+/', '') : '' %}
 {% set sellerpays = (rp.return_shipping_cost_payer ?? '')|upper == 'SELLER' %}
 {% set mpn = ca['Manufacturer Part Number'] ?? '' %}
 {% set fits = compatibility|length > 0 %}
 {% set numbers = {'Manufacturer': mpn, 'Also sold as': ca['Other Part Number'] ?? '', 'Interchange': ca['Interchange Part Number'] ?? ''} %}
+{% set hasnum = numbers['Manufacturer'] is filled or numbers['Also sold as'] is filled or numbers['Interchange'] is filled %}
 {% set t = item.title|lower %}
 {% set kind = t matches '/idm|ficm|injector driver|injection driver/' ? 'idm' : (t matches '/tcm|transmission/' ? 'tcm' : (t matches '/bcm|tipm|body control|power module/' ? 'body' : 'ecm')) %}
 {% set symptoms = {
@@ -29,11 +34,17 @@
   body: ['Lights, wipers or horn act on their own', 'Battery drains overnight', 'Power windows or locks stop working', 'Fuel pump or starter does not engage', 'Gauge cluster or warning lights misbehave', 'Blown fuses with no clear cause'],
   ecm: ['No start, or cranks but will not run', 'Stalling or rough idle', 'Check engine light that keeps coming back', 'Poor fuel economy or power loss', 'Erratic shifting or gauges', 'No communication with a scan tool']
 } %}
-{% if not plug and vin %}
+{% if vin %}
   {% set steps = [['Send your VIN', 'Message us your 17-digit VIN right after checkout.'], ['We program it', 'We load your vehicle software and test it before it ships.'], ['Install and drive', 'Plug it in with the key off, then start the engine.']] %}
 {% else %}
-  {% set first = kind == 'idm' ? ['Check the harness', 'Inspect the injector wiring and valve cover connectors. A short to ground can destroy any new module, so fix it first.'] : ['Match the part number', 'Compare the number on your old module with the part numbers below. A match means a direct swap.'] %}
-  {% set steps = [first, ['Swap the module', 'With the key off, unplug your old module and plug in ours. Same connectors, same mounting.'], ['Start the engine', 'Nothing to program and no VIN to send.']] %}
+  {% set first = kind == 'idm' ? ['Check the harness', 'Inspect the injector wiring and valve cover connectors. A short to ground can destroy any new module, so fix it first.'] : (hasnum ? ['Match the part number', 'Compare the number on your old module with the part numbers on this page. A match means a direct swap.'] : ['Confirm the fit', 'Message us a photo of your old module label and we will confirm the fit before you buy.']) %}
+  {% if plug %}
+    {% set steps = [first, ['Swap the module', 'With the key off, unplug your old module and plug in ours. Same connectors, same mounting.'], ['Start the engine', 'Nothing to program and no VIN to send.']] %}
+  {% elseif prog == 'yes' %}
+    {% set steps = [first, ['Swap the module', 'With the key off, unplug your old module and plug in this one.'], ['Program it', 'Have it programmed to your VIN with a dealer-level scan tool, then start the engine.']] %}
+  {% else %}
+    {% set steps = [first, ['Swap the module', 'With the key off, unplug your old module and plug in this one.'], ['Check programming', 'Some vehicles need the module programmed after install. Ask us before you buy whether yours does.']] %}
+  {% endif %}
 {% endif %}
 <div class="v2">
 <div class="v2-top">
@@ -53,27 +64,27 @@
 <div class="v2-intro">
 <div class="v2-tags"><span class="v2-mono v2-tag">{{ item.condition }}</span>{% if plug %}<span class="v2-mono v2-tag v2-tag-hi">Plug and play</span>{% endif %}</div>
 <h1>{{ item.title }}</h1>
-<div class="v2-card">
+{% if fits or mpn is filled or prog is filled %}<div class="v2-card">
 <div class="v2-mono v2-eyebrow">Is this your part? Check these.</div>
 <div>
 {% if fits %}<div class="v2-check"><span class="v2-dot">&#10003;</span><div><small>Fits</small><b>Every vehicle in the list below</b></div></div>{% endif %}
 {% if mpn is filled %}<div class="v2-check"><span class="v2-dot">&#10003;</span><div><small>Part number</small><b class="v2-mono">{{ mpn }}</b></div></div>{% endif %}
-{% if pr is filled %}<div class="v2-check"><span class="v2-dot">&#10003;</span><div><small>Programming</small><b>{% if plug %}None. Plug and play.{% elseif vin %}We program it to your VIN{% else %}See item specifics{% endif %}</b></div></div>{% endif %}
+{% if prog is filled %}<div class="v2-check"><span class="v2-dot">&#10003;</span><div><small>Programming</small><b>{% if plug %}None. Plug and play.{% elseif vin %}We program it to your VIN{% else %}Required after install{% endif %}</b></div></div>{% endif %}
 </div>
-</div>
+</div>{% endif %}
 <div class="v2-promises">
 {% if showw %}<div class="v2-promise"><b>{{ wl }} warranty</b><span>Tested and guaranteed</span></div>{% endif %}
-{% if retok %}<div class="v2-promise"><b>{{ days }}-day returns</b><span>{% if sellerpays %}We pay return shipping{% else %}Hassle-free returns{% endif %}</span></div>{% endif %}
+{% if retok %}<div class="v2-promise"><b>{% if days is filled %}{{ days }}-day returns{% else %}Returns accepted{% endif %}</b><span>{% if sellerpays %}We pay return shipping{% else %}Hassle-free returns{% endif %}</span></div>{% endif %}
 <div class="v2-promise"><b>{% if freeship %}Free shipping{% else %}Fast shipping{% endif %}</b>{% if hd > 0 %}<span>Ships in {{ hd }} business day{{ hd > 1 ? 's' }}</span>{% endif %}</div>
-{% if pr is filled %}<div class="v2-promise"><b>{% if plug %}Plug and play{% else %}Programmed to your VIN{% endif %}</b><span>{% if plug %}No programming needed{% else %}Send your VIN after checkout{% endif %}</span></div>{% endif %}
+{% if prog is filled %}<div class="v2-promise"><b>{% if plug %}Plug and play{% elseif vin %}Programmed to your VIN{% else %}Programming required{% endif %}</b><span>{% if plug %}No programming needed{% elseif vin %}Send your VIN after checkout{% else %}Program it to your VIN after install{% endif %}</span></div>{% endif %}
 </div>
 <p class="v2-muted">Not sure it fits? Message us a photo of your old module label and we will check it before you buy.</p>
 </div>
 </div>
 <div class="v2-grid">
 {% if fits %}<div class="v2-card"><div class="v2-mono v2-eyebrow">Compatibility</div><h2>Vehicles it fits</h2><compatibility-list group="model" layout="list" limit="12" class="fit"></compatibility-list></div>{% endif %}
-<div class="v2-card"><div class="v2-mono v2-eyebrow">Cross reference</div><h2>Part numbers</h2>
-{% for label, n in numbers %}{% if n is filled %}<div class="v2-mono v2-num"><small>{{ label }}</small>{{ n }}</div>{% endif %}{% endfor %}</div>
+{% if hasnum %}<div class="v2-card"><div class="v2-mono v2-eyebrow">Cross reference</div><h2>Part numbers</h2>
+{% for label, n in numbers %}{% if n is filled %}<div class="v2-mono v2-num"><small>{{ label }}</small>{{ n }}</div>{% endif %}{% endfor %}</div>{% endif %}
 <div class="v2-card"><div class="v2-mono v2-eyebrow">Diagnosis</div><h2>Signs your module is failing</h2>
 <ul class="v2-dots">{% for s in symptoms[kind] %}<li>{{ s }}</li>{% endfor %}</ul></div>
 <div class="v2-card"><div class="v2-mono v2-eyebrow">Installation</div><h2>Three steps to the road</h2>
@@ -86,11 +97,11 @@
 <div class="v2-faq-wrap">
 <div class="v2-card"><div class="v2-mono v2-eyebrow">Questions</div><h2>Before you buy</h2>
 <div class="v2-faq">
-{% if pr is filled %}<details><summary>Do I need to send my VIN?</summary><div>{% if plug %}No. This module needs no programming.{% else %}Yes. Message us your 17-digit VIN after checkout and we program the module before it ships.{% endif %}</div></details>{% endif %}
-{% if retok %}<details><summary>What if it does not fit?</summary><div>Return it within {{ days }} days.{% if sellerpays %} We pay the return shipping.{% endif %}</div></details>{% endif %}
+{% if prog is filled %}<details><summary>Does it need programming?</summary><div>{% if plug %}No. This module needs no programming and no VIN.{% elseif vin %}Yes, and we do it. Message us your 17-digit VIN after checkout and we program the module before it ships.{% else %}Yes. It must be programmed to your VIN after install, with a dealer-level scan tool.{% endif %}</div></details>{% endif %}
+{% if retok %}<details><summary>What if it does not fit?</summary><div>{% if days is filled %}Return it within {{ days }} days.{% else %}Return it within the return period in this listing's return policy.{% endif %}{% if sellerpays %} We pay the return shipping.{% endif %}</div></details>{% endif %}
 {% if showw %}<details><summary>What does the warranty cover?</summary><div>This part carries a {{ wl }} warranty. Message us with your order number and we will make it right.</div></details>{% endif %}
 <details><summary>How fast does it ship?</summary><div>{% if hd > 0 %}It ships within {{ hd }} business day{{ hd > 1 ? 's' }}{% else %}It ships fast{% endif %}{% if freeship %}, and shipping is free.{% else %}.{% endif %}</div></details>
 </div></div>
 </div>
-<div class="v2-cta"><b>{% if plug or not vin %}Every check passes? Tap Buy It Now.{% else %}Buy it now, then send us your VIN.{% endif %}</b><span class="v2-mono">Questions? Message us. We answer fast.</span></div>
+<div class="v2-cta"><b>{% if vin %}Buy it now, then send us your VIN.{% else %}Every check passes? Tap Buy It Now.{% endif %}</b><span class="v2-mono">Questions? Message us. We answer fast.</span></div>
 </div>
