@@ -25,9 +25,12 @@ Check stock, change prices, answer buyers and list new items from Claude or Chat
 | --- | --- | --- |
 | 👋 | **`get-started`**<br>First-run tour: checks the connection and shows a store snapshot | *"What can MyListerHub do?"* |
 | ☀️ | **`daily-store-check`**<br>Orders to ship, buyers waiting, sold-out listings and the last 7 days of sales | *"What needs my attention today?"* |
-| 🏷️ | **`list-an-item`**<br>From a description and photo links to a live eBay listing | *"List these brake pads. They ship from Austin, TX 78701."* |
-| 💬 | **`answer-buyers`**<br>Drafts a reply to each unanswered buyer message and sends it once you approve | *"Catch me up on buyer messages."* |
+| 🏷️ | **`list-an-item`**<br>From a description and photos to a live eBay listing | *"List these brake pads. They ship from Austin, TX 78701."* |
+| 💬 | **`answer-buyers`**<br>Drafts a reply to each unanswered buyer message and sends it once you approve, now or at a time you pick, or saves it for you to finish in MyListerHub | *"Catch me up on buyer messages."* |
 | 🎨 | **`ebay-listing-template-designer`**<br>Designs a mobile-first description template that fills itself in from each listing's specifics, photos and policies | *"Design a listing template for my ECM listings."* |
+| 🧩 | **`fix-item-specifics`**<br>Fixes missing or wrong item specifics eBay complains about, and hides the ones you want kept off eBay | *"eBay says this listing is missing Brand, fix it."* |
+| 📦 | **`bulk-listing-changes`**<br>Ends, restocks, refreshes or locks many listings at once, or copies or moves them to another eBay site or account | *"Copy my brake pad listings to eBay UK."* |
+| 📝 | **`build-an-order-form`**<br>Builds or edits the questions you fill in for an item on a direct order, such as ring size or engraving | *"Make an order form for engraved rings."* |
 | 🐞 | **`report-a-bug`**<br>Files a support ticket with the MyListerHub team when a tool fails or something looks broken, then gives you the ticket number | *"Listing this item keeps failing, report it."* |
 
 Beyond the skills, you can ask for anything the MyListerHub tools cover: search listings by title or SKU, change prices and quantities, look up open orders and tracking, and edit your order forms and description templates.
@@ -92,7 +95,7 @@ One repo serves both vendors. The skills are shared; each vendor reads its own m
 | `plugin.json`, `mcp.json` | ChatGPT and other [Agent Plugins](https://agent-plugins.org) clients. `plugin.json` also holds the ChatGPT listing, review test cases and release notes under `extensions.com.openai` |
 | `claude/.claude-plugin/plugin.json`, `claude/.mcp.json` | Claude |
 | `.claude-plugin/marketplace.json` | Claude Code's `plugin marketplace add` |
-| `claude/skills/<name>/SKILL.md` | Both |
+| `claude/skills/<name>/SKILL.md` | Both. Copied from `domain/Mcp/Skills` in FmTod/mylisterhub-main-app, which also serves them over MCP: edit them there, then copy them here |
 | `assets/` | ChatGPT directory icons |
 
 Keep `name` and `version` the same in both manifests, and the server URL the same in both MCP files. Skill frontmatter may only use `name`, `description` (up to 200 characters), `license`, `compatibility`, `metadata` and `allowed-tools`; claude.ai rejects any other key.

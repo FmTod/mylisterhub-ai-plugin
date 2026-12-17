@@ -15,11 +15,11 @@ Report it without waiting to be asked when:
 - A tool's result contradicts what the seller or another tool shows, such as an order missing from `list_orders` that `get_order` finds.
 - The seller says MyListerHub is broken or not doing what it should.
 
-Don't report:
+Handle these another way:
 
-- eBay refusals the seller can fix, such as a missing item specific or ship-from location. Fix those with `update_product` and try again.
-- Validation errors from a wrong argument you passed. Correct the call instead.
-- Feature requests, or anything the tools simply can't do yet.
+- eBay refusals the seller can fix, such as a missing item specific or ship-from location: fix the product with `update_product`, run `check_product_for_ebay`, and try again.
+- A validation error from an argument you passed: correct the call.
+- Something MyListerHub can't do yet: offer to send it with `request_feature`, and send it once the seller agrees.
 
 Report each problem once per conversation. If a retry works, say so in the report.
 
@@ -35,8 +35,8 @@ Say briefly what failed and that you're reporting it to MyListerHub.
 - `steps`: the tool calls and arguments that led to it, in order.
 - `tool` and `error`: the failing tool and its exact error text.
 
-Use listing, product and order ids or SKUs to identify things. Never include passwords, tokens, or buyer names, addresses or emails.
+Use listing, product, order and thread ids or SKUs to identify things. Leave out passwords, tokens, and buyer names, addresses and emails.
 
 ## 3. Confirm and carry on
 
-Give the seller the ticket number from the result, then go back to their task, working around the problem if you can.
+Give the seller the ticket number from the result. If no ticket could be opened, or the hourly report limit was hit, pass on the support link the result gives. Then go back to their task, working around the problem if you can.
