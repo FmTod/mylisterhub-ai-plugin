@@ -34,7 +34,7 @@ Show the draft and ask the seller what to do with it:
 
 ## 4. Send a saved draft
 
-When the seller asks you to send a draft saved in MyListerHub, `get_message_thread` and show them the draft as it stands now, since they may have edited it. After their yes, `send_message_draft` (with `send_at` to schedule). It sends the draft's images too.
+When the seller asks you to send a draft saved in MyListerHub, `get_message_thread` and show them the draft as it stands now, since they may have edited it. After their yes, call `get_message_thread` again right before `send_message_draft` (with `send_at` to schedule): it sends whatever the draft says at that moment, images included. If the text or images changed since the seller approved, show the new version and ask again.
 
 To stop a scheduled reply, `cancel_scheduled_reply`. The draft stays, and a scheduled thread refuses `save_message_draft` until you cancel.
 

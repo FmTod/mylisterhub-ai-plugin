@@ -46,7 +46,9 @@ Wait for an explicit yes. If the seller changes the set or the settings, confirm
 
 ## 5. Run and follow the task
 
-Run the tool. It returns a task: tell the seller it is running in the background, with its `total`. A `total` below your count means that many listings were skipped (locked, or in a status the operation doesn't touch).
+For `update_listing_price_quantity`, report each listing's result as it comes back; there is no task to follow.
+
+`run_listing_batch_operation` and `transfer_listings` return a task: tell the seller it is running in the background, with its `total`. A `total` below your count means that many listings were skipped (locked, or in a status the operation doesn't touch).
 
 Check it with `list_tasks` and `task_id` set to the returned `id`. A big batch takes minutes, so check again when the seller asks or after a pause, until `status` is `finished`, `failed` or `stopped`.
 

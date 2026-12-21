@@ -9,9 +9,9 @@ Give the seller a short briefing on what needs attention today. This is read-onl
 
 ## Gather
 
-Make these calls. Report only what they return; never estimate. `list_orders` gives a `total`; the other lists come a page at a time, so when there is a `next_page`, say "more than N" instead of a total.
+Make the calls the seller's role allows; skip a section whose tool is missing and say their role doesn't include it. Report only what they return; never estimate. `list_orders` gives a `total`; the other lists come a page at a time, so when there is a `next_page`, say "more than N" instead of a total.
 
-1. **Orders to handle:** `list_orders`. It returns open orders, most urgent first. Group them by stage: `past_ship_by_date` and `ready_to_ship` first, then other urgent stages such as delivery problems, return or cancellation requests, then unpaid ones.
+1. **Orders to handle:** `list_orders`. It returns open orders, most urgent first. Group them by stage: `past_ship_by_date` and `ready_to_ship` first, then other urgent stages such as delivery problems, return or cancellation requests, then unpaid ones. It returns at most 50: when `total` is higher, say how many aren't shown, and call it again with `stage` for the urgent stages.
 2. **Buyers waiting:** `list_message_threads` with `needs_reply: true`.
 3. **Sold out:** `list_listings` with `status: "out_of_stock"`.
 4. **Failed to list:** `list_listings` with `status: "failed"`.

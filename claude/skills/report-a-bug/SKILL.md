@@ -12,12 +12,12 @@ When MyListerHub misbehaves, file it with `report_bug` so the team can fix it. T
 Report it without waiting to be asked when:
 
 - A MyListerHub tool returns an error that isn't about the seller's input, such as a server error, a timeout, or "something went wrong".
-- A tool's result contradicts what the seller or another tool shows, such as an order missing from `list_orders` that `get_order` finds.
+- A tool's result contradicts what the seller or another tool shows, such as an order `list_orders` shows as awaiting shipment that `get_order` shows as shipped. An order missing from `list_orders` isn't one: it lists only open orders, up to 50.
 - The seller says MyListerHub is broken or not doing what it should.
 
 Handle these another way:
 
-- eBay refusals the seller can fix, such as a missing item specific or ship-from location: fix the product with `update_product`, run `check_product_for_ebay`, and try again.
+- eBay refusals the seller can fix, such as a missing item specific or ship-from location: show the seller the fix, and after their yes, `update_product`, run `check_product_for_ebay`, and try again.
 - A validation error from an argument you passed: correct the call.
 - Something MyListerHub can't do yet: offer to send it with `request_feature`, and send it once the seller agrees.
 
