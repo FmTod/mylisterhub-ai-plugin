@@ -1,7 +1,7 @@
 """Check the package and build the upload ZIPs into dist/.
 
-dist/chatgpt.zip: Agent Plugins package for the ChatGPT plugin directory.
-dist/claude.zip:  Claude plugin for claude.ai (Customize > Plugins > Upload plugin).
+dist/chatgpt-<version>.zip: Agent Plugins package for the ChatGPT plugin directory.
+dist/claude-<version>.zip:  Claude plugin for claude.ai (Customize > Plugins > Upload plugin).
 
 The Claude plugin lives in claude/ so the Claude plugin directory scans only its files;
 both ZIPs drop the claude/ prefix.
@@ -21,8 +21,8 @@ DIST = ROOT / "dist"
 SKILL_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 
 BUNDLES = {
-    "chatgpt.zip": ["plugin.json", "mcp.json", "assets", "claude/skills", "LICENSE"],
-    "claude.zip": ["claude/.claude-plugin", "claude/.mcp.json", "claude/skills", "LICENSE"],
+    "chatgpt": ["plugin.json", "mcp.json", "assets", "claude/skills", "LICENSE"],
+    "claude": ["claude/.claude-plugin", "claude/.mcp.json", "claude/skills", "LICENSE"],
 }
 
 
@@ -46,8 +46,10 @@ def check() -> None:
 
 
 def build() -> None:
+    version = json.loads((ROOT / "plugin.json").read_text())["version"]
     DIST.mkdir(exist_ok=True)
-    for name, paths in BUNDLES.items():
+    for bundle, paths in BUNDLES.items():
+        name = f"{bundle}-{version}.zip"
         with zipfile.ZipFile(DIST / name, "w", zipfile.ZIP_DEFLATED) as archive:
             for path in paths:
                 source = ROOT / path
