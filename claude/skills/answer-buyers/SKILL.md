@@ -30,7 +30,7 @@ Save it with `save_message_draft` as soon as it's written, before you show it. S
 
 Then show the seller the saved text, say it's in the thread's reply box in MyListerHub, and ask which they want:
 
-- **Change it:** `get_message_thread` first, to build on any edits they made in MyListerHub, then save the new text with `save_message_draft`, show it and ask again.
+- **Change it:** `get_message_thread` first, to build on any edits they made in MyListerHub, then save the new text with `save_message_draft`, show it and ask again. Saving drops attached images, so if they added any, ask whether to go ahead or let them edit it there.
 - **Send it:** now, or later at a time and timezone they give. Go to step 4.
 - **Leave it as a draft:** nothing more to do; they can edit or send it in MyListerHub.
 
