@@ -56,8 +56,8 @@
             {
               "description": "Read and answer a buyer message",
               "prompt": "Show me buyer messages I haven't answered yet, then tell the air filter buyer it fits a 2018 Camry 2.5L.",
-              "tools_triggered": "list_message_threads, get_message_thread, reply_to_message_thread",
-              "expected_behavior": "Lists two threads waiting on a reply: the air filter fit question and the brake pads tracking question. Shows the reply it plans to send, asks for confirmation, then sends it and reports \"Reply sent\"."
+              "tools_triggered": "list_message_threads, get_message_thread, save_message_draft, send_message_draft",
+              "expected_behavior": "Lists two threads waiting on a reply: the air filter fit question and the brake pads tracking question. Saves the reply as a draft, shows it, asks whether to change, send or leave it, then sends it on a yes and reports \"Reply sent\"."
             },
             {
               "description": "Check an order's tracking",
