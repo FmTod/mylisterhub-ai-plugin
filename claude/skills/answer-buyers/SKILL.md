@@ -1,6 +1,6 @@
 ---
 name: answer-buyers
-description: Work through unanswered eBay buyer messages in MyListerHub, drafting each reply for the seller to approve. Use when the seller asks to answer, reply to or catch up on buyers.
+description: Draft and send replies to eBay buyers, saving each draft in MyListerHub. Use when the seller asks to draft, write or send a reply to a buyer message, or to catch up on buyers.
 ---
 
 # Answer buyers
@@ -22,20 +22,24 @@ For each thread:
 
 If the facts don't answer the question, such as a fitment the listing doesn't state, ask the seller instead of drafting a guess.
 
-## 3. Draft and agree the text
+## 3. Save the draft, then ask
 
-Draft a short, friendly reply in the seller's voice, under 2000 characters, that answers with the facts you found. Don't offer refunds, returns, discounts or deadlines the seller hasn't agreed to; refunds happen in eBay or MyListerHub, not here.
+Write a short, friendly reply in the seller's voice, under 2000 characters, that answers with the facts you found. Don't offer refunds, returns, discounts or deadlines the seller hasn't agreed to; refunds happen in eBay or MyListerHub, not here.
 
-Show the draft and ask the seller what to do with it:
+Save it with `save_message_draft` as soon as it's written, before you show it. Saving sends nothing, so it needs no approval, with one exception: it replaces the thread's current draft, images included, so when step 2 found a draft you didn't write, ask before replacing it. If a reply is scheduled, ask before `cancel_scheduled_reply`; the thread refuses a new draft until then.
 
-- **Send now:** after an explicit yes, `reply_to_message_thread`.
-- **Send later:** ask the time and their timezone, then `reply_to_message_thread` with `send_at`.
-- **Review in MyListerHub:** `save_message_draft`. Nothing is sent; the seller edits or sends it from the thread's reply box. It replaces any draft already on the thread, images included, so ask first when step 2 found one.
+Then show the seller the saved text, say it's in the thread's reply box in MyListerHub, and ask which they want:
 
-## 4. Send a saved draft
+- **Change it:** `get_message_thread` first, to build on any edits they made in MyListerHub, then save the new text with `save_message_draft`, show it and ask again.
+- **Send it:** now, or later at a time and timezone they give. Go to step 4.
+- **Leave it as a draft:** nothing more to do; they can edit or send it in MyListerHub.
 
-When the seller asks you to send a draft saved in MyListerHub, `get_message_thread` and show them the draft as it stands now, since they may have edited it. After their yes, call `get_message_thread` again right before `send_message_draft` (with `send_at` to schedule): it sends whatever the draft says at that moment, images included. If the text or images changed since the seller approved, show the new version and ask again.
+When the seller asked for drafts on several threads, save them all, then show them together and ask once which to change, send or leave.
 
-To stop a scheduled reply, `cancel_scheduled_reply`. The draft stays, and a scheduled thread refuses `save_message_draft` until you cancel.
+## 4. Send the draft
 
-Confirm what happened (sent, scheduled for when, or saved), then move to the next thread.
+The seller may have edited the draft in MyListerHub, and `send_message_draft` sends whatever it says at that moment, images included. So call `get_message_thread` right before sending. If the draft matches what the seller approved, call `send_message_draft`, with `send_at` to schedule. If it doesn't, or they haven't seen it yet, show it and get their yes first.
+
+To stop a scheduled reply, `cancel_scheduled_reply`. The draft stays.
+
+Confirm what happened (sent, scheduled for when, or left as a draft), then move to the next thread.

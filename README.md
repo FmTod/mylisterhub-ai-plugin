@@ -26,7 +26,7 @@ Check stock, change prices, answer buyers and list new items from Claude or Chat
 | 👋 | **`get-started`**<br>First-run tour: checks the connection and shows a store snapshot | *"What can MyListerHub do?"* |
 | ☀️ | **`daily-store-check`**<br>Orders to ship, buyers waiting, sold-out listings and the last 7 days of sales | *"What needs my attention today?"* |
 | 🏷️ | **`list-an-item`**<br>From a description and photos to a live eBay listing | *"List these brake pads. They ship from Austin, TX 78701."* |
-| 💬 | **`answer-buyers`**<br>Drafts a reply to each unanswered buyer message and sends it once you approve, now or at a time you pick, or saves it for you to finish in MyListerHub | *"Catch me up on buyer messages."* |
+| 💬 | **`answer-buyers`**<br>Drafts a reply to each unanswered buyer message and saves it in MyListerHub, then asks whether to change it, send it now or later, or leave it as a draft | *"Catch me up on buyer messages."* |
 | 🎨 | **`ebay-listing-template-designer`**<br>Designs a mobile-first description template that fills itself in from each listing's specifics, photos and policies | *"Design a listing template for my ECM listings."* |
 | 🧩 | **`fix-item-specifics`**<br>Fixes missing or wrong item specifics eBay complains about, and hides the ones you want kept off eBay | *"eBay says this listing is missing Brand, fix it."* |
 | 📦 | **`bulk-listing-changes`**<br>Ends, restocks, refreshes or locks many listings at once, or copies or moves them to another eBay site or account | *"Copy my brake pad listings to eBay UK."* |
