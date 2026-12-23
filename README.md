@@ -69,7 +69,7 @@ Then run `/mcp`, pick the MyListerHub server and choose **Authenticate**.
 <details>
 <summary><b>Claude on the web or desktop</b></summary>
 
-1. Download [`claude.zip`](https://github.com/FmTod/mylisterhub-ai-plugin/releases/latest/download/claude.zip) from the latest release.
+1. Download `claude-<version>.zip` from the [latest release](https://github.com/FmTod/mylisterhub-ai-plugin/releases/latest).
 2. Upload it under **Customize → Plugins → Add → Upload plugin**.
 3. Connect MyListerHub from the plugin's **Connectors** tab.
 
@@ -106,7 +106,7 @@ Keep `name` and `version` the same in both manifests, and the server URL the sam
 python3 scripts/build.py
 ```
 
-It checks the rules above, then writes `dist/chatgpt.zip` and `dist/claude.zip`.
+It checks the rules above, then writes `dist/chatgpt-<version>.zip` and `dist/claude-<version>.zip`.
 
 ### CI
 
@@ -121,7 +121,7 @@ Every push and pull request runs [`ci.yml`](.github/workflows/ci.yml):
 Releases are cut by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org): `feat:` bumps the minor version, `fix:` the patch.
 
 1. Merge to `main`. release-please opens or updates a release PR that bumps `version` in both manifests and the changelog.
-2. Merge the release PR. It tags the release, and the workflow attaches `chatgpt.zip` and `claude.zip`.
-3. Upload `chatgpt.zip` at **platform.openai.com/plugins → Upload plugin to make changes**.
+2. Merge the release PR. It tags the release, and the workflow attaches `chatgpt-<version>.zip` and `claude-<version>.zip`.
+3. Upload `chatgpt-<version>.zip` at **platform.openai.com/plugins → Upload plugin to make changes**.
 
 Changes to the MCP server's tools reach ChatGPT through OpenAI's daily rescan and need no new ZIP. The review test cases in `plugin.json` run against the reviewer account that the MyListerHub app's `mcp:create-review-tenant` command creates; when a tool is renamed or that sample data changes, update them to match.
